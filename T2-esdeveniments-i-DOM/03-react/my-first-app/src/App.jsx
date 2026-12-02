@@ -6,19 +6,23 @@ import List from "./components/List";
  * @returns {JSX.Element}
  */
 function App() {
-  const list = ["Chopper", "Rocket", "Cosmo"];
+  // const list = ["Chopper", "Rocket", "Cosmo"];
+  const list = [];
   const handleSelect = (el) => {
     console.log("imprimint...", el);
   };
+  const content =
+    list.length !== 0 ? (
+      <List data={list} onSelect={handleSelect} />
+    ) : (
+      <h5>No hi ha elements per mostrar...</h5>
+    );
+
   return (
     <>
       <Card>
-        {"" && "string buit"}
-        {/* {"hola món" && "string hola món"} */}
-        {undefined && "string indefinit"}
-        {0 && "nombre 0"}
         <CardBody title="Llista Personatges" subtitle="..." text="Tria'n un" />
-        <List data={list} onSelect={handleSelect} />
+        {content}
       </Card>
     </>
   );
