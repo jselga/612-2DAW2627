@@ -138,6 +138,10 @@ Quan es prem el botó, ha de canviar a l’estat que es veu a la segona captura:
 
 **Pistes:** importa `useState` de React; guarda a l’estat si s’ha premut el botó; fes servir aquesta dada per decidir-ne el text i l’atribut `disabled`. A Bootstrap, la llista es pot construir amb `list-group` i `list-group-item`, i l’element seleccionat amb `active`.
 
+### Exercici de consolidació
+
+Un cop posat en comú l’exercici del botó, practica els mateixos conceptes amb una llista de personatges, selecció d’elements i accions d’afegir i eliminar. [Obre l’enunciat de l’exercici de consolidació](exercici-consolidacio-react.md).
+
 ## 7. Referències
 
 - [Documentació oficial de React](https://react.dev/learn)
