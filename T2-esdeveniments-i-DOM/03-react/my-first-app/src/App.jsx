@@ -11,16 +11,12 @@ function App() {
   const handleSelect = (el) => {
     console.log("imprimint...", el);
   };
-  const content =
-    list.length !==0  && (
-      <List data={list} onSelect={handleSelect} />
-    ) 
 
   return (
     <>
       <Card>
         <CardBody title="Llista Personatges" subtitle="..." text="Tria'n un" />
-        {content}
+        {list.length !== 0 && <List data={list} onSelect={handleSelect} />}
       </Card>
     </>
   );
