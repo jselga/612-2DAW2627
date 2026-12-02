@@ -1,12 +1,18 @@
-function Button({ children, loading }) {
+/**
+ *
+ * @param {{children:import("react").ReactNode,loading:boolean,onClick:()=>void}} props
+ * @returns
+ */
+function Button({ children, loading,onClick }) {
   return (
     <>
       <button
         disabled={loading}
+        onClick={onClick}
         type="button"
         className={`btn btn-${loading ? "secondary" : "primary"}`}
       >
-        {children}
+        {loading ? "Carregant..." : children}
       </button>
     </>
   );
