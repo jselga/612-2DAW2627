@@ -7,7 +7,7 @@ Després de completar i posar en comú l’exercici del botó, crea **un project
 No continuïs el projecte `my-first-app`: crea’n un de nou amb Vite i React:
 
 ```bash
-npm create vite@latest llista-personatges -- --template react
+npm create vite@latest llista-personatges 
 cd llista-personatges
 npm install
 npm i bootstrap@latest
@@ -41,9 +41,10 @@ Reprodueix la interfície i el comportament de la captura. La llista inicial con
 
 ### Botó «Eliminar»
 
-- En prémer **Eliminar**, elimina de la llista el personatge seleccionat.
-- Si no hi ha cap personatge seleccionat, el botó no ha d’eliminar cap element.
+- En prémer **Eliminar**, elimina de la llista l'últim personatge.
+#### Ampliació 
 - Després d’eliminar-lo, actualitza també la selecció perquè no continuï apuntant a un element que ja no existeix.
+- Si no hi ha cap element el botó ha d'estar deshabilitat, mostrar-se amb un altre estil i nom.
 
 ## Requisits tècnics
 
