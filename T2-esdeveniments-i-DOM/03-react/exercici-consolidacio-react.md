@@ -14,7 +14,7 @@ npm i bootstrap@latest
 npm run dev
 ```
 
-Si Vite pregunta quin *linter* vols, selecciona **ESLint**. Si pregunta si vols afegir **Vite DevTools**, selecciona **no**. Importa Bootstrap a `src/main.jsx`:
+Al menú de Vite, selecciona **React** i la variant **JavaScript**. Si pregunta quin *linter* vols, selecciona **ESLint**; si pregunta si vols afegir **Vite DevTools**, selecciona **no**. Importa Bootstrap a `src/main.jsx`:
 
 ```jsx
 import 'bootstrap/dist/css/bootstrap.min.css'
@@ -41,10 +41,13 @@ Reprodueix la interfície i el comportament de la captura. La llista inicial con
 
 ### Botó «Eliminar»
 
-- En prémer **Eliminar**, elimina de la llista l'últim personatge.
-#### Ampliació 
-- Després d’eliminar-lo, actualitza també la selecció perquè no continuï apuntant a un element que ja no existeix.
-- Si no hi ha cap element el botó ha d'estar deshabilitat, mostrar-se amb un altre estil i nom.
+- En prémer **Eliminar**, elimina de la llista l’últim personatge, independentment de quin estigui seleccionat.
+
+#### Ampliació
+
+- Si s’elimina el personatge seleccionat, selecciona el primer dels que queden. Si s’elimina un altre personatge, mantén la selecció actual.
+- Si la llista queda buida, no hi ha cap selecció i es mostra el missatge `No hi ha personatges`.
+- Amb la llista buida, el botó queda deshabilitat, canvia a l’estil gris (`btn-secondary`) i mostra el text `Res per eliminar`.
 
 ## Requisits tècnics
 
@@ -60,5 +63,13 @@ Reprodueix la interfície i el comportament de la captura. La llista inicial con
 1. En iniciar l’aplicació, apareixen els cinc personatges inicials.
 2. Selecciona diferents personatges: la selecció es mou a l’element clicat.
 3. Prem **Afegir** dues vegades: apareixen dos `Minion` al final.
-4. Selecciona un `Minion` i prem **Eliminar**: desapareix només el seleccionat.
-5. Prova **Eliminar** sense cap selecció: la llista no canvia ni genera cap error.
+4. Prem **Eliminar**: desapareix l’últim element, encara que no sigui el seleccionat.
+5. Selecciona l’últim personatge i prem **Eliminar**: desapareix i queda seleccionat el primer dels que queden.
+6. Elimina tots els personatges: es mostra `No hi ha personatges` i el botó mostra `Res per eliminar` deshabilitat i amb estil gris.
+
+## Per practicar més
+
+Mostra més informació de cada personatge. En lloc de gestionar només un *string*, representa cada personatge amb un objecte que contingui camps com `id`, `nom`, `vida` i `tipus`.
+
+1. Actualitza la gestió de les dades per treballar amb aquests objectes.
+2. Substitueix el component de llista per una taula (`Table`) amb una capçalera per als camps.
