@@ -1,129 +1,98 @@
-# De formularis clàssics en React a React Hook Form + Zod
+# Formularis amb React: de `useState` a React Hook Form i Zod
 
-Aquesta guia recull **tot el procés d’evolució** fet a classe, des dels formularis controlats clàssics en React fins a la integració amb **React Hook Form (RHF)**, **Zod** i el seu **resolver**.
+## Objectiu
 
-L'objectiu d'aquest guia juntament amb els *commits* de la branca **example-forms** és poder entendre de manera **ordenada i progressiva** per què fem cada pas, què millorem i com es fa.
+Aquesta guia acompanya el recorregut fet a classe: comencem amb un formulari HTML, el gestionem amb estat de React i, quan el formulari creix, el migrem a **React Hook Form (RHF)** i afegim validació amb **Zod**.
 
-Per seguir el pas a pas ens podem situar a la branca **example-forms** i seguir els commits etiquetats com:  
-#### Formularis clàssics
-- FormsInit
-- FormsBase-1
-- FormsBase-2
-- FormsBase-3 
+Per seguir el desenvolupament pas a pas, consulta els commits en aquest ordre:
 
+### Formulari controlat amb React
 
-#### Formularis amb llibreries
-- ReactHookForms
-- ZodValidation
-- RHForms&Zod
+1. `FormsInit`
+2. `FormsBase-1`
+3. `FormsBase-2`
+4. `FormsBase-3`
 
+### Formulari amb llibreries
 
+5. `ReactHookForms`
+6. `ZodValidation`
+7. `RHForms&Zod`
 
----
+## 1. Com funciona un formulari HTML?
 
-## Índex
-- [De formularis clàssics en React a React Hook Form + Zod](#de-formularis-clàssics-en-react-a-react-hook-form--zod)
-      - [Formularis clàssics](#formularis-clàssics)
-  - [Índex](#índex)
-  - [Formularis controlats en React](#formularis-controlats-en-react)
-    - [Exemple reduït](#exemple-reduït)
-  - [Limitacions del model clàssic](#limitacions-del-model-clàssic)
-    - [❌ Massa `useState`](#-massa-usestate)
-    - [❌ Validacions disperses](#-validacions-disperses)
-    - [❌ Dificultat per reutilitzar validacions](#-dificultat-per-reutilitzar-validacions)
-    - [❌ Rendiment](#-rendiment)
-  - [Introducció a React Hook Form](#introducció-a-react-hook-form)
-    - [Exemple mínim](#exemple-mínim)
-  - [Migració del formulari clàssic a RHF](#migració-del-formulari-clàssic-a-rhf)
-  - [Validació amb Zod](#validació-amb-zod)
-    - [Exemple d’esquema](#exemple-desquema)
-  - [Integració Zod + RHF mitjançant resolvers](#integració-zod--rhf-mitjançant-resolvers)
-    - [Error handling automàtic](#error-handling-automàtic)
-  - [Com queda un formulari final](#com-queda-un-formulari-final)
-  - [Seqüència didàctica i beneficis](#seqüència-didàctica-i-beneficis)
-    - [A classe:](#a-classe)
-    - [Beneficis:](#beneficis)
-  - [Errors comuns i com depurar](#errors-comuns-i-com-depurar)
-    - [❌ `errors` sempre està buit](#-errors-sempre-està-buit)
-    - [❌ No valida números](#-no-valida-números)
-    - [❌ Res no funciona després d’instal·lar dependències](#-res-no-funciona-després-dinstallar-dependències)
-  - [Recursos](#recursos)
+Un formulari agrupa camps i permet enviar-ne les dades. Cada camp hauria de tenir una etiqueta associada i un atribut `name`; el botó d’enviament ha de ser de tipus `submit`.
 
----
-
-## Formularis controlats en React
-En React, la primera manera que aprenem de gestionar formularis és amb **components controlats**.
-
-Això implica:
-- Un estat (`useState`) per cada camp, o un objecte gegant.
-- Un `onChange` que actualitza l'estat.
-- Un `onSubmit` que llegeix l’estat i el valida manualment.
-
-### Exemple reduït
 ```jsx
 function Form() {
-  const [name, setName] = useState('');
-  const [lastname, setLastname] = useState('');
-
-  function onSubmit(e) {
-    e.preventDefault();
-    if (!name || !lastname) alert("Falten camps");
+  function handleSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    console.log(Object.fromEntries(formData));
   }
 
   return (
-    <form onSubmit={onSubmit}>
-      <input value={name} onChange={e => setName(e.target.value)} />
-      <input value={lastname} onChange={e => setLastname(e.target.value)} />
-      <button>Enviar</button>
+    <form onSubmit={handleSubmit}>
+      <label htmlFor="name">Nom</label>
+      <input id="name" name="name" type="text" />
+      <button type="submit">Enviar</button>
     </form>
   );
 }
 ```
 
-Això funciona, però...
+En React podem gestionar l’enviament amb `onSubmit`. El navegador, per defecte, intenta enviar el formulari i recarregar la pàgina; `event.preventDefault()` evita aquest comportament perquè l’aplicació pugui processar les dades.
 
----
+Els atributs HTML com `required`, `type="email"` i `minLength` permeten afegir validacions bàsiques al navegador. Més endavant veurem com expressar validacions més completes des de React.
 
-## Limitacions del model clàssic
-A mesura que el formulari creix:
+## 2. Formulari controlat amb `useState`
 
-### ❌ Massa `useState`
-Cada camp necessita estat → codi repetitiu.
+En un formulari controlat, React conserva el valor dels camps a l’estat. L’atribut `value` connecta l’input amb l’estat i `onChange` actualitza aquest valor.
 
-### ❌ Validacions disperses
-Les validacions solen estar:
-- al `onSubmit`,
-- o en diversos `if` dispersos.
+```jsx
+import { useState } from 'react';
 
-### ❌ Dificultat per reutilitzar validacions
-Si vols validar en:
-- formulari,
-- API backend,
-- altres components,
+function Form() {
+  const [name, setName] = useState('');
 
-has de duplicar codi.
+  function handleSubmit(event) {
+    event.preventDefault();
+    console.log('Nom enviat:', name);
+  }
 
-### ❌ Rendiment
-Cada `onChange` re-renderitza el component.
+  return (
+    <form onSubmit={handleSubmit}>
+      <label htmlFor="name">Nom</label>
+      <input
+        id="name"
+        name="name"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <button type="submit">Enviar</button>
+    </form>
+  );
+}
+```
 
-Per això introduïm **React Hook Form**.
+Quan hi ha molts camps, gestionar un estat i un `onChange` per a cadascun pot fer créixer el codi. També ens cal decidir on i quan validar els valors i com mostrar els errors.
 
----
+> Els inputs controlats provoquen una actualització de React quan canvia el seu valor. Això forma part del funcionament normal; el problema pràctic dels formularis grans és sobretot la quantitat de codi i la gestió de les validacions.
 
-## Introducció a React Hook Form
-React Hook Form és una llibreria que:
-- gestiona els inputs sense `useState` per cada camp,
-- evita re-renders innecessaris,
-- exposa les funcions `register`, `handleSubmit`, `errors`, etc.
+## 3. Introducció a React Hook Form
 
-Instal·lació:
+React Hook Form simplifica el registre dels camps, l’enviament i l’estat dels errors. En el cas habitual, els inputs s’integren amb `register` i no cal guardar cada valor en un `useState` propi.
+
+Instal·la la llibreria des de la carpeta del projecte:
+
 ```bash
 npm install react-hook-form
 ```
 
-### Exemple mínim
+Exemple mínim:
+
 ```jsx
-import { useForm } from "react-hook-form";
+import { useForm } from 'react-hook-form';
 
 function Form() {
   const { register, handleSubmit } = useForm();
@@ -134,189 +103,134 @@ function Form() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <input {...register('name')} />
-      <button>Enviar</button>
+      <label htmlFor="name">Nom</label>
+      <input id="name" {...register('name')} />
+      <button type="submit">Enviar</button>
     </form>
   );
 }
 ```
 
----
+Conceptes clau:
 
-## Migració del formulari clàssic a RHF
-Per migrar un formulari clàssic:
+- `useForm()` prepara la gestió del formulari.
+- `register('name')` connecta el camp amb RHF.
+- `handleSubmit(onSubmit)` valida el formulari i crida `onSubmit` amb les dades quan l’enviament és vàlid.
+- `formState.errors` conté els errors de validació.
 
-1. **Eliminar `useState` dels camps.**
-2. Afegir:
-   ```js
-   const { register, handleSubmit, formState: { errors } } = useForm();
-   ```
-3. Substituir `value` + `onChange` per:
-   ```jsx
-   <input {...register('name')} />
-   ```
-4. Canviar `onSubmit` a:
-   ```jsx
-   <form onSubmit={handleSubmit(onSubmit)}>
-   ```
+RHF també permet definir validacions senzilles al mateix camp:
 
-De moment, la validació encara és manual.
+```jsx
+const {
+  register,
+  handleSubmit,
+  formState: { errors },
+} = useForm();
 
-Pròxim pas: **Zod**.
+<input
+  {...register('name', { required: 'El nom és obligatori' })}
+/>
+{errors.name && <p role="alert">{errors.name.message}</p>}
+```
 
----
+Per mostrar errors com els de l’exemple en comptes dels missatges de validació natius del navegador, es pot afegir `noValidate` a l’element `<form>`.
 
-## Validació amb Zod
-Zod és una llibreria per definir **esquemes de validació** de manera declarativa.
+## 4. Validació amb Zod
 
-Instal·lació:
+Zod permet descriure les dades esperades en un esquema reutilitzable. L’esquema següent exigeix nom i cognom i valida el format del correu electrònic:
+
 ```bash
 npm install zod
 ```
 
-### Exemple d’esquema
 ```js
-import { z } from "zod";
+import { z } from 'zod';
 
 export const userSchema = z.object({
-  name: z.string().min(1, "El nom és obligatori"),
-  lastname: z.string().min(1, "El cognom és obligatori"),
-  email: z.string().email().optional(),
+  name: z.string().min(1, 'El nom és obligatori'),
+  lastname: z.string().min(1, 'El cognom és obligatori'),
+  email: z.email({ error: 'Introdueix un correu vàlid' }),
 });
 ```
 
-Aquest esquema és reutilitzable a:
-- formulari React,
-- APIs backend,
-- validacions del servidor.
+Si un camp és opcional, `.optional()` permet que el valor no hi sigui; no vol dir que una cadena buida compleixi automàticament les altres validacions del camp.
 
----
+## 5. Integrar Zod amb React Hook Form
 
-## Integració Zod + RHF mitjançant resolvers
-Per fer que **React Hook Form utilitzi Zod automàticament**, instal·lem resolvers:
+Instal·la el paquet de *resolvers*:
 
 ```bash
 npm install @hookform/resolvers
 ```
 
-I llavors fem:
+El *resolver* adapta l’esquema perquè RHF el faci servir en validar el formulari:
 
 ```jsx
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { userSchema } from "../schemas/user";
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { userSchema } from './schemas/user';
 
-const { register, handleSubmit, formState: { errors } } = useForm({
-  resolver: zodResolver(userSchema)
+const {
+  register,
+  handleSubmit,
+  formState: { errors },
+} = useForm({
+  resolver: zodResolver(userSchema),
 });
 ```
 
-Ara qualsevol input registrat es valida segons l’esquema Zod.
-
-### Error handling automàtic
-```jsx
-{errors.name && <p>{errors.name.message}</p>}
-```
-
-Això ja ho tens aplicat al teu `Form.jsx` actual.
-
----
-
-## Com queda un formulari final
-Exemple complet basat en el teu projecte:
+Els errors de Zod es poden mostrar al costat dels camps amb `formState.errors`:
 
 ```jsx
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { userSchema } from "./schemas/user";
-
-export default function Form() {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitSuccessful },
-  } = useForm({ resolver: zodResolver(userSchema) });
-
-  function onSubmit(data) {
-    console.log("Validat:", data);
-  }
-
-  return (
-    <form noValidate onSubmit={handleSubmit(onSubmit)}>
-      <div>
-        <label>Nom</label>
-        <input {...register("name")} />
-        {errors.name && <p>{errors.name.message}</p>}
-      </div>
-
-      <div>
-        <label>Cognom</label>
-        <input {...register("lastname")} />
-        {errors.lastname && <p>{errors.lastname.message}</p>}
-      </div>
-
-      <button>Enviar</button>
-    </form>
-  );
-}
+<label htmlFor="email">Correu electrònic</label>
+<input id="email" type="email" {...register('email')} />
+{errors.email && <p role="alert">{errors.email.message}</p>}
 ```
 
-A partir d’aquí, només cal que afegeixis camps al `userSchema` per obtenir validacions automàtiques.
+L’esquema i el formulari han de concordar: els noms passats a `register` (`name`, `lastname`, `email`) han de coincidir amb les propietats definides a `userSchema`.
 
----
+## 6. Seqüència didàctica
 
-## Seqüència a classe:
-1. **Mostrar formulari bàsic** amb `useState`.
-2. Identificar problemes: repetició de codi + validació manual.
-3. Introduir React Hook Form i adaptar codi.
-4. Introduir Zod i validació mitjançant *schema*.
-5. Integrar Zod + RHF amb resolvers.
+1. Construir un formulari HTML amb etiquetes, camps i botó d’enviament.
+2. Gestionar un camp amb `useState`, `value` i `onChange`.
+3. Capturar l’enviament amb `onSubmit` i evitar la recàrrega amb `preventDefault()`.
+4. Afegir validacions HTML i després validacions manuals.
+5. Migrar els camps a React Hook Form amb `register` i `handleSubmit`.
+6. Definir un esquema Zod i connectar-lo amb RHF mitjançant `zodResolver`.
+7. Mostrar els errors al costat dels camps i comprovar els casos vàlids i no vàlids.
 
+## Errors freqüents
 
-### Beneficis:
-- Menys codi repetit.
-- Validacions reutilitzables.
-- Millor rendiment.
-- Codi més net i mantenible.
-### Després de classe
-6. Afegir nous camps: email, edat, etc.
-7. Afegir i comprovar validacions.
-8. [Tutorial RHF](https://react-hook-form.com/get-started) 
-9. Exercicis de consolidació: Refer els exercicis 1-3 de formularis de la col·lecció anterior 
- 
----
+### `errors` sempre és buit
 
-## Errors comuns i com depurar
-### ❌ `errors` sempre està buit
-Solució: assegura’t que:
-```js
-resolver: zodResolver(userSchema)
+Comprova que el camp estigui registrat i que tingui una regla de validació o que el formulari tingui configurat el resolver:
+
+```jsx
+useForm({ resolver: zodResolver(userSchema) });
 ```
 
-### ❌ No valida números
-Recorda que tots els inputs donen **strings**.
+### Un camp numèric arriba com a text
 
-Exemple:
-```js
-age: z.string().refine(v => !isNaN(Number(v)))
-```
+Els valors dels inputs arriben habitualment com a cadenes. Si el camp representa un número, decideix explícitament on convertir-lo i assegura’t que l’esquema validi el tipus resultant. Una cadena buida també s’ha de tractar de manera intencionada.
 
-### ❌ Res no funciona després d’instal·lar dependències
-Revisa:
+### No apareixen els missatges d’error de RHF/Zod
+
+La validació nativa del navegador pot aturar l’enviament abans que RHF mostri els seus errors. Per practicar la validació amb RHF/Zod, es pot afegir `noValidate` a `<form>`.
+
+### Després d’instal·lar dependències, l’aplicació no s’inicia
+
+Des de la carpeta del projecte, instal·la les dependències i torna a iniciar el servidor:
+
 ```bash
 npm install
 npm run dev
 ```
 
----
-
 ## Recursos
-- React Hook Form: https://react-hook-form.com
-- Zod: https://zod.dev
-- Repositori oficial RHF/Zod: https://github.com/react-hook-form/resolvers
-- MDN formularis HTML (per als fonaments): https://developer.mozilla.org/en-US/docs/Learn/Forms
 
----
-
-
+- [React: inputs](https://react.dev/reference/react-dom/components/input)
+- [React: formularis](https://react.dev/reference/react-dom/components/form)
+- [React Hook Form: Get Started](https://react-hook-form.com/get-started)
+- [Zod: documentació](https://zod.dev/)
+- [React Hook Form Resolvers](https://github.com/react-hook-form/resolvers)
+- [MDN: formularis HTML](https://developer.mozilla.org/en-US/docs/Learn/Forms)
