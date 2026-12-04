@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useForm } from "react-hook-form";
 
 function Form() {
-  const [user, setUser] = useState({ name: "", lastname: "" });
+  const form = useForm();
   const handleSubmit = (event) => {
     event.preventDefault();
-    console.log(user);
+    console.log(form);
   };
   return (
     <>
@@ -15,25 +15,13 @@ function Form() {
           <label htmlFor="name" className="form-label">
             Nom
           </label>
-          <input
-            value={user.name}
-            onChange={(e) => setUser({ ...user, name: e.target.value })}
-            type="text"
-            id="name"
-            className="form-control"
-          />
+          <input type="text" id="name" className="form-control" />
         </div>
         <div className="mb-3">
           <label htmlFor="lastname" className="form-label">
             Cognom
           </label>
-          <input
-            value={user.lastname}
-            onChange={(e) => setUser({ ...user, lastname: e.target.value })}
-            type="text"
-            id="lastname"
-            className="form-control"
-          />
+          <input type="text" id="lastname" className="form-control" />
         </div>
         <button className="btn btn-primary">Enviar</button>
       </form>
