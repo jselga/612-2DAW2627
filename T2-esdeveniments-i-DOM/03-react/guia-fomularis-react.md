@@ -11,11 +11,12 @@ Per seguir el desenvolupament pas a pas, consulta els commits en aquest ordre:
 1. `FormsInit`
 2. `FormsBase-1`
 3. `FormsBase-2`
-4. `FormsBase-3`
+
 
 ### Formulari amb llibreries
 
-5. `ReactHookForms`
+4. `ReactHookForms`
+5. `IntroReactHookForms`
 6. `ZodValidation`
 7. `RHForms&Zod`
 
