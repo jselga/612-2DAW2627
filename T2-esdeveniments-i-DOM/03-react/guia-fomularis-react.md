@@ -226,6 +226,10 @@ npm install
 npm run dev
 ```
 
+## Exercici de consolidació
+
+Practica els formularis amb un projecte nou de personatges: primer afegeix camps sense validació, després integra RHF i Zod, i finalment presenta les dades en una taula. [Obre l’enunciat de l’exercici](exercici-formularis-react.md).
+
 ## Recursos
 
 - [React: inputs](https://react.dev/reference/react-dom/components/input)
