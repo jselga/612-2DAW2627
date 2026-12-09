@@ -34,7 +34,7 @@ function Form() {
             Cognom
           </label>
           <input
-            {...register("name", {
+            {...register("lastname", {
               minLength: { value: 3, message: "longitud mínima 3" },
             })}
             type="text"
