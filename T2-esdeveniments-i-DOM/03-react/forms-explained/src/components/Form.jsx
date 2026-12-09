@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import { userSchema } from "../schemas/user";
 
 function Form() {
   const {
@@ -6,23 +7,28 @@ function Form() {
     handleSubmit,
     formState: { errors },
   } = useForm();
-  const onSubmit = (data) => console.log(data);
+  const onSubmit = (data) => {
+    try {
+      const x = userSchema.parse(data);
+      console.log(x);
+      console.log(data);
+      
+    } catch (e) {
+      console.log(e);
+    }
+  };
 
   //   console.log(register("lastname"));
 
   return (
     <>
-      {/* Emmet Abbreviation for react components-> press Tab */}
-      {/* form>div.mb-3*2>label.form-label+input#name.form-control */}
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="mb-3">
           <label htmlFor="name" className="form-label">
             Nom
           </label>
           <input
-            {...register("name", {
-              minLength: { value: 3, message: "longitud mínima 3" },
-            })}
+            {...register("name")}
             type="text"
             id="name"
             className="form-control"
@@ -34,9 +40,7 @@ function Form() {
             Cognom
           </label>
           <input
-            {...register("lastname", {
-              minLength: { value: 3, message: "longitud mínima 3" },
-            })}
+            {...register("lastname")}
             type="text"
             id="lastname"
             className="form-control"
