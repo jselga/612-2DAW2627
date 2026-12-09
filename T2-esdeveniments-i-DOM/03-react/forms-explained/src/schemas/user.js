@@ -7,4 +7,7 @@ export const userSchema = z.object({
     lastname: z.string()
         .min(1, "Cognom obligatori")
         .min(3, "Longitud mínima de 3 caràcters"),
+    age: z.coerce.number().min(18, "Edat mínima de 18"),
+    accept: z.boolean()
+    // accept: z.literal(true, "Accepta")
 })

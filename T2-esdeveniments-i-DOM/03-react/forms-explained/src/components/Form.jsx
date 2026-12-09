@@ -16,7 +16,7 @@ function Form() {
 
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form noValidate onSubmit={handleSubmit(onSubmit)}>
         <div className="mb-3">
           <label htmlFor="name" className="form-label">
             Nom
@@ -40,6 +40,31 @@ function Form() {
             className="form-control"
           />
           {errors.lastname && <p>{errors.lastname.message}</p>}
+          <label htmlFor="age" className="form-label">
+            Edat
+          </label>
+          <input
+            {...register("age")}
+            type="number"
+            id="age"
+            className="form-control"
+          />
+          {errors.age && (
+            <div className="text-danger">{errors.age.message}</div>
+          )}
+
+          <input
+            {...register("accept")}
+            type="checkbox"
+            id="accept"
+            className="form-check-input"
+          ></input>
+          <label htmlFor="accept" className="form-label">
+            Accepto les condicions
+          </label>
+          {errors.accept && (
+            <div className="text-danger">{errors.accept.message}</div>
+          )}
         </div>
         <button className="btn btn-primary">Enviar</button>
       </form>
