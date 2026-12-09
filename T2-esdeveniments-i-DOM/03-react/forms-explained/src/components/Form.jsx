@@ -1,21 +1,15 @@
 import { useForm } from "react-hook-form";
 import { userSchema } from "../schemas/user";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 function Form() {
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm();
+  } = useForm({ resolver: zodResolver(userSchema) });
   const onSubmit = (data) => {
-    try {
-      const x = userSchema.parse(data);
-      console.log(x);
-      console.log(data);
-      
-    } catch (e) {
-      console.log(e);
-    }
+    console.log(data);
   };
 
   //   console.log(register("lastname"));
