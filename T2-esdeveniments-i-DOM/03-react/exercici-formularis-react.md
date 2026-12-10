@@ -40,7 +40,7 @@ Construeix un formulari controlat amb React i `useState`:
 
 - Cada camp ha de tenir una etiqueta associada i actualitzar l’estat quan canvia.
 - En enviar el formulari, evita la recàrrega de la pàgina i crea un objecte amb totes les dades del personatge.
-- Afegeix el nou personatge a un array d’estat, sense modificar directament l’array existent.
+- Mantén l’array de personatges a `App`. Passa al formulari una funció `onAddCharacter` perquè li comuniqui el nou personatge. `App` afegeix aquest objecte a l’estat sense modificar l’array existent.
 - Mostra els personatges afegits en una llista de Bootstrap. En aquesta primera fase n’hi ha prou de mostrar els camps principals.
 - Després d’afegir un personatge, neteja el formulari i deixa els valors inicials dels camps (per exemple, la casella «És viu?» torna a desmarcar-se).
 - **No afegeixis encara validacions** pròpies ni atributs com `required`, `min` o `max`. Prova què passa si envies el formulari buit o amb valors inesperats.
@@ -82,7 +82,7 @@ Quan la validació funcioni, substitueix la llista per una taula de Bootstrap:
 
 - Crea capçaleres per a `Nom`, `Espècie`, `Vida`, `Data de naixement` i `És viu?`.
 - Mostra cada personatge en una fila, amb les dades a la columna corresponent.
-- Renderitza les files a partir de l’array de personatges i utilitza l’identificador únic com a `key`.
+- Passa l’array de personatges d’`App` al component de taula amb una prop `characters`. La taula mostra cada personatge en una fila amb `.map()` i utilitza el seu identificador únic com a `key`.
 - Si encara no s’ha afegit cap personatge, mostra un missatge com `Encara no hi ha personatges`.
 - Comprova que els valors introduïts i validats al formulari apareixen correctament a la taula.
 
