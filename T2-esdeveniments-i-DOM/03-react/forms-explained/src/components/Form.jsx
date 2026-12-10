@@ -44,7 +44,7 @@ function Form() {
             Edat
           </label>
           <input
-            {...register("age")}
+            {...register("age",{valueAsNumber:true})}
             type="number"
             id="age"
             className="form-control"
