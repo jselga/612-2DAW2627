@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { userSchema } from "../schemas/user";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Input from "./Input";
 
 function Form() {
   const {
@@ -17,34 +18,28 @@ function Form() {
   return (
     <>
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
+        <Input
+          register={register("name")}
+          name="name"
+          type="text"
+          error={errors.name?.message}
+        >
+          Nom
+        </Input>
+        <Input
+          register={register("lastname")}
+          name="lastname"
+          type="text"
+          error={errors.lastname?.message}
+        >
+          Cognom
+        </Input>
         <div className="mb-3">
-          <label htmlFor="name" className="form-label">
-            Nom
-          </label>
-          <input
-            {...register("name")}
-            type="text"
-            id="name"
-            className="form-control"
-          />
-          {errors.name && <p>{errors.name.message}</p>}
-        </div>
-        <div className="mb-3">
-          <label htmlFor="lastname" className="form-label">
-            Cognom
-          </label>
-          <input
-            {...register("lastname")}
-            type="text"
-            id="lastname"
-            className="form-control"
-          />
-          {errors.lastname && <p>{errors.lastname.message}</p>}
           <label htmlFor="age" className="form-label">
             Edat
           </label>
           <input
-            {...register("age",{valueAsNumber:true})}
+            {...register("age", { valueAsNumber: true })}
             type="number"
             id="age"
             className="form-control"
@@ -52,7 +47,8 @@ function Form() {
           {errors.age && (
             <div className="text-danger">{errors.age.message}</div>
           )}
-
+        </div>
+        <div className="mb-3">
           <input
             {...register("accept")}
             type="checkbox"

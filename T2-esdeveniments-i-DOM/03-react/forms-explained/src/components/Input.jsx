@@ -1,9 +1,9 @@
 /**
  *
- * @param {{name: string,type:string,children:import("react").ReactNode}} props
+ * @param {{register: object,name: string,type:string,children:import("react").ReactNode,error:string}} props
  * @returns
  */
-function Input({ name, type, children }) {
+function Input({register, name, type, children,error }) {
   return (
     <>
       <div className="mb-3">
@@ -11,12 +11,13 @@ function Input({ name, type, children }) {
           {children}
         </label>
         <input
-          {...register("name")}
+          {...register}
           type={type}
           id={name}
           className="form-control"
         />
-        {errors.name && <p>{errors.name.message}</p>}
+        {error && <div className="text-danger" role="alert">{error}</div>}
+        {/* {errors.name && <p>{errors.name.message}</p>} */}
       </div>
     </>
   );
