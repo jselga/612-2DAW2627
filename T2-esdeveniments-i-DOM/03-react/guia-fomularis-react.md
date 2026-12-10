@@ -15,10 +15,15 @@ Per seguir el desenvolupament pas a pas, consulta els commits en aquest ordre:
 
 ### Formulari amb llibreries
 
-4. `ReactHookForms`
-5. `IntroReactHookForms`
+4. `IntroReactHookForms`
+5. `ReactHookForms`
 6. `ZodValidation`
-7. `RHForms&Zod`
+7. `RHFZodResolvers`
+
+Després dels commits etiquetats, el projecte continua amb aquests dos canvis:
+
+8. `Més camps de formulari` — s’afegeixen els camps d’edat i acceptació de condicions.
+9. `Value as a Number: Validar que un valor és nombre` — es converteix el valor del camp numèric abans de validar-lo.
 
 ## 1. Com funciona un formulari HTML?
 
@@ -138,7 +143,7 @@ Per mostrar errors com els de l’exemple en comptes dels missatges de validaci�
 
 ## 4. Validació amb Zod
 
-Zod permet descriure les dades esperades en un esquema reutilitzable. L’esquema següent exigeix nom i cognom i valida el format del correu electrònic:
+Zod permet descriure les dades esperades en un esquema reutilitzable. Al projecte `forms-explained`, l’esquema va evolucionant: comença amb nom i cognom, i després incorpora edat i acceptació de condicions.
 
 ```bash
 npm install zod
@@ -150,11 +155,43 @@ import { z } from 'zod';
 export const userSchema = z.object({
   name: z.string().min(1, 'El nom és obligatori'),
   lastname: z.string().min(1, 'El cognom és obligatori'),
-  email: z.email({ error: 'Introdueix un correu vàlid' }),
+  age: z.coerce.number({ error: 'Ha de ser un nombre' })
+    .min(18, 'Edat mínima de 18'),
+  accept: z.boolean(),
 });
 ```
 
 Si un camp és opcional, `.optional()` permet que el valor no hi sigui; no vol dir que una cadena buida compleixi automàticament les altres validacions del camp.
+
+### Coerció i tipus de dades dels formularis
+
+Els elements HTML no sempre lliuren el valor en el tipus que volem validar. Zod permet validar el tipus o convertir l’entrada abans de validar-la:
+
+| Camp HTML | Valor habitual rebut | Esquema Zod que es pot fer servir |
+| --- | --- | --- |
+| `text` | `string` | `z.string()` |
+| `number` | sovint `string` | `z.number()` si s’ha convertit abans; `z.coerce.number()` si es vol convertir a l’esquema |
+| `checkbox` | `boolean` amb un únic camp registrat | `z.boolean()` |
+| `date` | `string` en format `YYYY-MM-DD` | `z.iso.date()` per validar una data ISO; `z.coerce.date()` si es necessita un objecte `Date` |
+| `select` | `string` | `z.enum([...])` si les opcions són fixes |
+
+`z.coerce.number()` aplica la conversió de JavaScript `Number(value)` i després valida que el resultat sigui un nombre. Per exemple:
+
+```js
+z.coerce.number({ error: 'Ha de ser un nombre' }).min(18, 'Edat mínima de 18');
+```
+
+Cal vigilar amb camps buits: `Number('')` dona `0`. Si el camp és buit i s’ha de considerar invàlid, cal validar explícitament que s’hagi introduït un valor, abans o durant la conversió.
+
+React Hook Form també pot convertir el camp numèric quan el registra:
+
+```jsx
+<input type="number" {...register('age', { valueAsNumber: true })} />
+```
+
+En aquest cas, el valor arriba convertit a Zod; si està buit, `valueAsNumber` produeix `NaN`. Es pot fer servir aquesta conversió amb `z.number()`. Al `forms-explained` actual apareixen tant `valueAsNumber: true` com `z.coerce.number()`; són dues conversions per al mateix camp i es poden comparar com a alternatives. Per entendre el flux de dades, és preferible triar-ne una i comprovar què passa quan el camp és buit.
+
+**Compte amb els booleans:** `z.coerce.boolean()` aplica la conversió de JavaScript `Boolean()`. Això vol dir que la cadena `'false'` també es converteix en `true`, perquè no és buida. Per a una casella de selecció registrada com a booleana, valida amb `z.boolean()`. Aquesta regla només comprova que el valor és booleà; si cal exigir que l’usuari accepti les condicions, valida també que el valor sigui `true`.
 
 ## 5. Integrar Zod amb React Hook Form
 
@@ -183,12 +220,12 @@ const {
 Els errors de Zod es poden mostrar al costat dels camps amb `formState.errors`:
 
 ```jsx
-<label htmlFor="email">Correu electrònic</label>
-<input id="email" type="email" {...register('email')} />
-{errors.email && <p role="alert">{errors.email.message}</p>}
+<label htmlFor="name">Nom</label>
+<input id="name" {...register('name')} />
+{errors.name && <p role="alert">{errors.name.message}</p>}
 ```
 
-L’esquema i el formulari han de concordar: els noms passats a `register` (`name`, `lastname`, `email`) han de coincidir amb les propietats definides a `userSchema`.
+L’esquema i el formulari han de concordar: els noms passats a `register` (`name`, `lastname`, `age`, `accept`) han de coincidir amb les propietats definides a `userSchema`.
 
 ## 6. Seqüència didàctica
 
@@ -238,4 +275,6 @@ Practica els formularis amb un projecte nou de personatges: primer afegeix camps
 - [React Hook Form: Get Started](https://react-hook-form.com/get-started)
 - [Zod: documentació](https://zod.dev/)
 - [React Hook Form Resolvers](https://github.com/react-hook-form/resolvers)
+- [Zod: tipus primitius, formats i esquemes](https://zod.dev/api)
+- [Zod: coerció de valors](https://zod.dev/api#coercion)
 - [MDN: formularis HTML](https://developer.mozilla.org/en-US/docs/Learn/Forms)
