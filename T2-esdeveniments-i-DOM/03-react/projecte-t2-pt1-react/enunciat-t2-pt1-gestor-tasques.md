@@ -18,26 +18,26 @@
   - [README: Què ha de contenir](#readme-què-ha-de-contenir)
   - [Criteris d'avaluació orientatius](#criteris-davaluació-orientatius)
     - [Fins a 7 punts](#fins-a-7-punts)
-    - [**Fins a 3 punts extres (opcions)**](#fins-a-3-punts-extres-opcions)
+  - [**Fins a 3 punts extres (opcions)**](#fins-a-3-punts-extres-opcions)
   - [Lliurament](#lliurament)
+  - [Demostració de l'aplicació](#demostració-de-laplicació)
   - [Requisits per agilitzar el testeig i preparació de l'entorn](#requisits-per-agilitzar-el-testeig-i-preparació-de-lentorn)
     - [✔ Fitxers que han d’estar disponibles](#-fitxers-que-han-destar-disponibles)
     - [✔ Configuració mínima de l'entorn](#-configuració-mínima-de-lentorn)
     - [✔ Indicació visual de formulari validat](#-indicació-visual-de-formulari-validat)
     - [✔ Carregar dades de prova](#-carregar-dades-de-prova)
-    - [1) Confirmació visual / console.log en enviar](#1-confirmació-visual--consolelog-en-enviar)
-    - [2) Dades de prova (seed) per al llistat](#2-dades-de-prova-seed-per-al-llistat)
-    - [3) Proves unitàries suggerides (opcions mínimes)](#3-proves-unitàries-suggerides-opcions-mínimes)
-      - [Exemple breu (React Testing Library)](#exemple-breu-react-testing-library)
+    - [Proves suggerides (opcionals)](#proves-suggerides-opcionals)
   - [✔ Recordatori per a l'estudiant](#-recordatori-per-a-lestudiant)
 
 ##  Objectiu de la pràctica
 Construir una aplicació senzilla de **Gestor de Tasques** utilitzant:
 - **React + Vite** per al frontend
-- **Bootstrap** per a l'estil visual (o altres)
+- **Bootstrap** per a l'estil visual
 - **React Hook Form (RHF)** per a la gestió del formulari
 - **Zod** per a les validacions
 - **localStorage** per guardar les dades de manera persistent (extres)
+
+La pràctica segueix els exercicis fets a classe: formulari controlat, migració a RHF/Zod, gestió d’un array amb estat i callbacks, i presentació dels registres primer en una llista i després en una taula. Com a referència, revisa [l’exercici de formularis](../exercici-formularis-react.md), [l’exercici de llista](../exercici-consolidacio-react.md), la [guia de formularis](../guia-fomularis-react.md) i la [guia breu de React](../guia-breu-react.md).
 
 L'aplicació ha de permetre:
 1. **Crear una tasca** mitjançant un formulari validat
@@ -66,7 +66,7 @@ El formulari ha d'incloure els següents camps i complir **totes** les validacio
 - Tipus: text
 - Validacions:
   - Obligatori
-  - Mínim **5 caràcters**
+  - Mínim **5 caràcters** després d’eliminar espais al principi i al final
 
 ### **2. Categoria** (`taskCategory`)
 - Tipus: select
@@ -84,7 +84,7 @@ El formulari ha d'incloure els següents camps i complir **totes** les validacio
 - Validacions:
   - Obligatòria
   - Data **posterior** a la data actual
-  - Ús recomanat de `z.coerce.date()`
+  - Es recomana `z.coerce.date()` per validar el valor rebut del camp HTML `date` ([documentació de coerció de Zod](https://zod.dev/api#coercion))
 
 ### **4. Prioritat** (`taskPriority`)
 - Tipus: radio group
@@ -113,11 +113,15 @@ Per obtenir la qualificació base (fins a 7 punts), l'aplicació ha de complir:
 
 ### ✔ **Crear tasques**
 - Formulari de creació de tasques
-- Afegir-les a un array
+- Afegir-les a l’array d’estat compartit
 - Validacions actives amb missatges d'error
+- Reiniciar el formulari després d’afegir una tasca vàlida
+- Cada tasca té un identificador únic i comença amb `taskDone: false`.
 
 ### ✔ **Llistar tasques**
 - Mostrar nom, categoria, data, prioritat, important, descripció
+- Implementar primer el renderitzat amb `.map()` en una llista i després presentar les tasques en una taula com al mockup
+- Mostrar un missatge quan encara no hi ha tasques.
 
 
 ### ✔ **Marcar com a feta / desfer**
@@ -142,6 +146,8 @@ Organitza el projecte utilitzant components reutilitzables:
 Tenir un schema Zod:
 - `taskSchema.js`
 
+L’estat de l’array de tasques ha de viure a `App`. El formulari comunica una tasca nova a `App` mitjançant una funció passada per props; `App` actualitza l’array i el passa a `TaskList` o `TaskItem` mitjançant props. Per marcar o eliminar, els components de tasca criden callbacks definits a `App`.
+
 I opcionalment:
 - components d'error com `ErrorMessage`
 
@@ -155,6 +161,7 @@ Cada alumne ha d'incloure un README amb:
 - Funcionalitats implementades
 - Recursos utilitzats, biblioteques i fonts d'informació 
 - Passos seguits per la implementació del projecte (bitàcola)
+- Es recomana utilitzar Git per portar el control de versions i fer commits petits que descriguin els canvis implementats.
 - (Opcional) Millores afegides més enllà del mínim requerit
 
 ---
@@ -163,22 +170,25 @@ Cada alumne ha d'incloure un README amb:
 Els punts següents són orientatius i serveixen perquè l'alumne entengui què es valora:
 
 ###  Fins a 7 punts 
-- Formulari complet i validat amb Zod
-- Creació de tasques funcional
-- Llistat visible i correcte
-- Marcat/Desmarcat com a fet
-- Eliminació funcional
-- Una mínima componentització
-- README complet i screenshot
+| Criteri | Punts |
+| --- | ---: |
+| Camps obligatoris, validacions Zod i missatges d’error | 2 |
+| Crear una tasca vàlida, afegir-la a l’estat compartit i reiniciar el formulari | 1 |
+| Fitxer seed obligatori i càrrega funcional de les dades de prova | 1 |
+| Llista/taula completa amb totes les dades i claus úniques | 1 |
+| Marcar/desmarcar com a feta i eliminar tasques | 1 |
+| Componentització i actualització immutable de l’estat | 0,5 |
+| README, captura i projecte executable | 0,5 |
+| **Total** | **7** |
 
 ### **Fins a 3 punts extres (opcions)**
-- Filtres (per categoria o estat)
-- Ordenació (per data o prioritat)
-- Cerca de tasques
-- Exportar/Importar tasques en JSON
-- Confirmació d'eliminació amb modal
-- Persistència al localStorage
-- Altres
+| Extra | Punts màxims |
+| --- | ---: |
+| Persistència amb `localStorage` | 1 |
+| Cerca, filtres o ordenació | 1 |
+| Exportació/importació JSON | 0,5 |
+| Confirmació abans d’eliminar (modal o alternativa accessible) | 0,5 |
+| **Total màxim** | **3** |
 
 
 ---
@@ -190,22 +200,52 @@ L'alumne ha de lliurar:
 1. Enllaç al repositori o ZIP del projecte (sense node_modules)
 2. README complet
 ---
+
+## Demostració de l'aplicació
+
+Podeu consultar una demostració de l’aplicació a [Docker Hub](https://hub.docker.com/r/jselga/taskmanager-demo). Per executar-la amb Docker:
+
+```bash
+docker run -dp 8000:80 jselga/taskmanager-demo
+```
+
 ## Requisits per agilitzar el testeig i preparació de l'entorn
 
 ### ✔ Fitxers que han d’estar disponibles
-L’alumnat ha d'incloure en el projecte:
-- Un fitxer de dades de prova: `src/data/seedTasks.json` (estructura d'una llista de tasques).
-- Components separats per al formulari i la llista: `TaskForm.jsx`, `TaskList.jsx`, `TaskItem.jsx`.
-- Un schema de validació Zod: `taskSchema.js`.
-- Arxiu principal: `App.jsx` i estructura habitual de Vite.
+El projecte ha d'incloure:
+- El fitxer obligatori `src/data/seedTasks.json`, amb un array de tasques vàlides segons el model del projecte.
+- Components separats per al formulari i la llista: `TaskForm.jsx`, `TaskList.jsx` i `TaskItem.jsx` (es poden afegir altres components).
+- Un esquema de validació Zod: `taskSchema.js`.
+- `App.jsx` i l'estructura habitual de Vite.
+
+Cada objecte de `seedTasks.json` ha de tenir `id`, `taskName`, `taskCategory`, `taskDueDate`, `taskPriority`, `taskImportant`, `taskDescription` i `taskDone`. Per exemple:
+
+```json
+[
+  {
+    "id": "seed-1",
+    "taskName": "Comprar ingredients per sopar",
+    "taskCategory": "Casa",
+    "taskDueDate": "2099-12-31",
+    "taskPriority": "mitja",
+    "taskImportant": false,
+    "taskDescription": "Verdures, pollastre i arròs",
+    "taskDone": false
+  }
+]
+```
+
+La data es desa al JSON com a cadena `YYYY-MM-DD`. Si l’esquema transforma la data en un objecte `Date`, normalitza també les dades seed en carregar-les.
 
 ### ✔ Configuració mínima de l'entorn
 S'ha d'assegurar que:
 - El projecte s'executa amb `npm install` i `npm run dev`.
 - Hi ha suport per a **React Hook Form**, **Zod** i `zodResolver`.
-- Està configurat **Bootstrap** (o altres) per a l'estilització.
-- Els identificadors dels camps es diuen com es mostra a l'enunciat: `taskName`, `taskDescription`, `taskDueDate`, ...
+- Està configurat **Bootstrap** per a l'estilització.
+- Els noms dels camps coincideixen amb els de l'enunciat: `taskName`, `taskCategory`, `taskDueDate`, `taskPriority`, `taskImportant` i `taskDescription`.
 - El navegador mostra un formulari funcional i una àrea on es llistaran les tasques.
+
+Documentació: [React Hook Form](https://react-hook-form.com/get-started), [Zod](https://zod.dev/api) i [formularis Bootstrap 5.3](https://getbootstrap.com/docs/5.3/forms/overview/).
 
 ### ✔ Indicació visual de formulari validat
 Quan es fa `submit` del formulari i les dades són vàlides, l'alumnat ha d’implementar **una confirmació simple** com ara:
@@ -215,54 +255,20 @@ Quan es fa `submit` del formulari i les dades són vàlides, l'alumnat ha d’im
 Aquest retorn serveix per verificar ràpidament que els camps estan validats i que el model de dades és correcte.
 
 ### ✔ Carregar dades de prova
-L’alumnat ha de preparar el projecte perquè pugui carregar les dades del fitxer `seedTasks.json` **sense necessitat d'introduir tasques manualment**. Pot ser:
-- Mitjançant un botó "Carrega dades de prova", **o**
-- Automàticament si existeix una variable d'entorn com `VITE_USE_SEED=true`.
+La càrrega del fitxer `src/data/seedTasks.json` és **obligatòria** i ha de permetre provar la llista sense introduir totes les tasques manualment. Implementa una d'aquestes opcions:
+- Un botó **Carrega dades de prova** a la interfície, o
+- Càrrega automàtica activada amb una variable d'entorn, per exemple `VITE_USE_SEED=true`.
 
-Aquesta funcionalitat permetrà testejar la llista de tasques d'una manera ràpida i fiable.
+El JSON ha de contenir un array de tasques amb els mateixos camps que les tasques creades pel formulari. Cada element ha de tenir un identificador únic i un estat inicial `taskDone` booleà. La càrrega pot actualitzar directament l'estat de React; no cal fer servir `localStorage` per a aquesta funcionalitat.
 
 ---
-Per facilitar la correcció i les proves ràpides, afegeix els següents mecanismes al teu projecte (són **obligatoris** per obtenir la qualificació base i molt útils per a la correcció):
+### Proves suggerides (opcionals)
+Comprova manualment, com a mínim, que:
+- Una tasca vàlida s'afegeix a la col·lecció i una tasca invàlida no.
+- Les dades de prova es carreguen sense omplir el formulari.
+- Marcar com a feta/desfer i eliminar una tasca actualitza la interfície.
 
-### 1) Confirmació visual / console.log en enviar
-Quan l'usuari enviï el formulari i la validació sigui correcta, l'aplicació **ha d'indicar de manera clara** que s'han capturat bé les dades. Pots implementar **una o ambdues** de les opcions següents:
-- **Console:** fer un `console.log(data)` amb l'objecte `task` que s'ha creat.
-- **Fragment HTML:** mostrar temporalment (o de forma persistent) un petit fragment sota el formulari amb les dades capturades en format JSON o en HTML resumit (p.ex. títol, categoria, data).
-
-Aquest comportament fa més fàcil verificar que la validació i el mapping de camps funcionen sense haver d'obrir DevTools si l'avaluador ho vol veure en pantalla.
-
-### 2) Dades de prova (seed) per al llistat
-Implementa un mecanisme per carregar un fitxer de dades de prova (p.ex. `src/data/seedTasks.json`) amb una llista d'objectes `task` perquè es puguin omplir la llista sense passar pel formulari. Requisits mínims:
-- El fitxer `seedTasks.json` ha d'estar en format JSON amb un array d'objectes que segueixen l'estructura `task` definida a l'enunciat.
-- A l'arrencada de l'aplicació, si existeix una variable d'entorn (`VITE_USE_SEED=true`) o una opció de la UI (`Carrega dades de prova`) s'haurà de carregar aquest fitxer i injectar les tasques al `localStorage` o directament a l'estat per veure el llistat.
-
-Això permet a l'avaluador i a tu mateix provar el rendering de la llista i les interaccions (marcar/eliminar) sense haver d'afegir manualment cada registre.
-
-### 3) Proves unitàries suggerides (opcions mínimes)
-Si vols fer proves automàtiques, aquestes són les recomanacions mínimes amb *React Testing Library* + *Jest* (o l'entorn de testing que prefereixis):
-
-- **Test 1:** Renderitza `TaskForm`, omple els inputs vàlids i fa `submit`. Assert: `onSubmit` s'ha cridat (o el `localStorage` s'ha actualitzat).
-- **Test 2:** Renderitza `TaskList` amb dades de prova (mocked). Assert: els títols de les tasques s'estan mostrant i el nombre d'elements és correcte.
-- **Test 3:** Simula clicar `Eliminar` i comprova que l'element ha desaparegut del DOM i del `localStorage`.
-
-#### Exemple breu (React Testing Library)
-```js
-import { render, screen, fireEvent } from '@testing-library/react';
-import TaskForm from '../components/TaskForm';
-
-test('submit form calls onSubmit with valid data', () => {
-  const handle = jest.fn();
-  render(<TaskForm onSubmit={handle} />);
-
-  fireEvent.change(screen.getByLabelText(/Nom de la tasca/i), { target: { value: 'Prova' } });
-  fireEvent.change(screen.getByLabelText(/Categoria/i), { target: { value: 'personal' } });
-  fireEvent.change(screen.getByLabelText(/Data límit/i), { target: { value: '2099-01-01' } });
-
-  fireEvent.click(screen.getByRole('button', { name: /afegir tasca/i }));
-
-  expect(handle).toHaveBeenCalled();
-});
-```
+Les proves automatitzades són opcionals i es poden fer amb l'entorn de testing que es treballi o es triï per al projecte.
 
 ---
 
@@ -271,9 +277,9 @@ L'objectiu d'aquesta pràctica és:
 - Dominar formularis amb React Hook Form
 - Aprendre a validar amb Zod
 - Gestionar estat i componentització
-- Persistir dades al navegador
+- Persistir dades al navegador amb `localStorage` (extra)
 - Escriure documentació tècnica
 
 
 
->Nota: Aquest document pot ser actulatizat per redefinir criteris o afegir guies 
+> Nota: Aquest document es pot actualitzar per redefinir criteris o afegir guies.
